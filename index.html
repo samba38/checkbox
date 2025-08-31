@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Nested Checkbox</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 20px; }
+      .category { margin-top: 10px; }
+      .items { margin-left: 20px; }
+      label { display: block; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <h2>Nested Checkbox</h2>
+
+    <!-- Select All -->
+    <label> <input type="checkbox" id="selectAll" /> Select All </label>
+
+    <!-- Fruits Category -->
+    <div class="category">
+      <label>
+        <input
+          type="checkbox"
+          class="category-checkbox"
+          data-category="fruits"
+        />
+        Fruits
+      </label>
+      <div class="items">
+        <label
+          ><input type="checkbox" class="child-checkbox" data-parent="fruits" />
+          Apple</label
+        >
+        <label
+          ><input type="checkbox" class="child-checkbox" data-parent="fruits" />
+          Banana</label
+        >
+        <label
+          ><input type="checkbox" class="child-checkbox" data-parent="fruits" />
+          Orange</label
+        >
+      </div>
+    </div>
+
+    <!-- Vegetables Category -->
+    <div class="category">
+      <label>
+        <input
+          type="checkbox"
+          class="category-checkbox"
+          data-category="vegetables"
+        />
+        Vegetables
+      </label>
+      <div class="items">
+        <label
+          ><input
+            type="checkbox"
+            class="child-checkbox"
+            data-parent="vegetables"
+          />
+          Carrot</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            class="child-checkbox"
+            data-parent="vegetables"
+          />
+          Broccoli</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            class="child-checkbox"
+            data-parent="vegetables"
+          />
+          Potato</label
+        >
+      </div>
+    </div>
+
+    <script>
+      const selectAll = document.getElementById("selectAll");
+      const categoryCheckboxes = document.querySelectorAll(".category-checkbox");
+      const childCheckboxes = document.querySelectorAll(".child-checkbox");
+
+      // Select All checkbox
+      selectAll.addEventListener("change", () => {
+          const checked = selectAll.checked;
+          categoryCheckboxes.forEach(c => {
+              c.checked = checked;
+              c.indeterminate = false;
+          });
+          childCheckboxes.forEach(c => c.checked = checked);
+      });
+
+      // Parent category checkbox
+      categoryCheckboxes.forEach(parent => {
+          parent.addEventListener("change", () => {
+              const category = parent.dataset.category;
+              const children = document.querySelectorAll(`.child-checkbox[data-parent="${category}"]`);
+              children.forEach(child => child.checked = parent.checked);
+              updateSelectAll();
+          });
+      });
+
+      // Child checkbox
+      childCheckboxes.forEach(child => {
+          child.addEventListener("change", () => {
+              const parentCategory = child.dataset.parent;
+              updateParentCheckbox(parentCategory);
+              updateSelectAll();
+          });
+      });
+
+      function updateParentCheckbox(category) {
+          const parent = document.querySelector(`.category-checkbox[data-category="${category}"]`);
+          const children = document.querySelectorAll(`.child-checkbox[data-parent="${category}"]`);
+          const total = children.length;
+          const checkedCount = [...children].filter(c => c.checked).length;
+
+          if (checkedCount === 0) {
+              parent.checked = false;
+              parent.indeterminate = false;
+          } else if (checkedCount === total) {
+              parent.checked = true;
+              parent.indeterminate = false;
+          } else {
+              parent.checked = false;
+              parent.indeterminate = true; // partial selection
+          }
+      }
+
+      function updateSelectAll() {
+          const totalParents = categoryCheckboxes.length;
+          const checkedParents = [...categoryCheckboxes].filter(p => p.checked).length;
+          const indeterminateParents = [...categoryCheckboxes].filter(p => p.indeterminate).length;
+
+          if (checkedParents === totalParents) {
+              selectAll.checked = true;
+              selectAll.indeterminate = false;
+          } else if (checkedParents === 0 && indeterminateParents === 0) {
+              selectAll.checked = false;
+              selectAll.indeterminate = false;
+          } else {
+              selectAll.checked = false;
+              selectAll.indeterminate = true;
+          }
+      }
+    </script>
+  </body>
+</html>
